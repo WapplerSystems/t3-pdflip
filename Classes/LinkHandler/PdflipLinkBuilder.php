@@ -24,8 +24,8 @@ final class PdflipLinkBuilder
     public const PAGE_TYPE = 68724;
 
     public function __construct(
-        private ?ContentObjectRenderer $contentObjectRenderer = null,
-        mixed $typoScriptFrontendController = null
+        // TYPO3 v13 passes the frontend controller as second argument; PHP ignores it
+        private ?ContentObjectRenderer $contentObjectRenderer = null
     ) {}
 
     /** TYPO3 v13 */
@@ -76,11 +76,11 @@ final class PdflipLinkBuilder
             ?? $request->getAttribute('site')?->getRootPageId();
         $url = $contentObjectRenderer->createUrl([
             'parameter' => (int)$pageId,
-            'additionalParams' => '&type=' . self::PAGE_TYPE . '&file=' . $file->getUid(),
+            'additionalParams' => '&type=' . self::PAGE_TYPE . '&file=' . (int)$file->getProperty('uid'),
             'forceAbsoluteUrl' => $conf['forceAbsoluteUrl'] ?? 0,
         ]);
         if ($url === '') {
-            throw new UnableToLinkException('No URL for the flip book of file ' . $file->getUid(), 1791750002, null, $linkText);
+            throw new UnableToLinkException('No URL for the flip book of file ' . (int)$file->getProperty('uid'), 1791750002, null, $linkText);
         }
         if ($linkText === '') {
             $linkText = $file->getName();
