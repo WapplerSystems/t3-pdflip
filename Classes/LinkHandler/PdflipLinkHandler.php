@@ -14,7 +14,7 @@ use TYPO3\CMS\Backend\Module\ModuleData;
 use TYPO3\CMS\Backend\RecordList\ElementBrowserRecordList;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
-use TYPO3\CMS\Backend\View\FolderUtilityRenderer;
+use TYPO3\CMS\Backend\View\ResourceUtilityRenderer;
 use TYPO3\CMS\Backend\View\RecordSearchBoxComponent;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Information\Typo3Version;
@@ -39,6 +39,8 @@ use TYPO3\CMS\Filelist\Type\Mode;
 #[Autoconfigure(public: true, shared: false)]
 class PdflipLinkHandler extends AbstractResourceLinkHandler
 {
+    /** TYPO3 v12/v13 only, not present in v14 */
+    private const FOLDER_UTILITY_RENDERER = 'TYPO3\\CMS\\Backend\\View\\FolderUtilityRenderer';
 
     protected LinkType $type = LinkType::FILE;
 
@@ -158,11 +160,17 @@ class PdflipLinkHandler extends AbstractResourceLinkHandler
             $markup[] = $this->filelist->render($searchDemand, $this->view);
 
             // Render the file upload and folder creation form
-            $folderUtilityRenderer = GeneralUtility::makeInstance(FolderUtilityRenderer::class, $this);
-            //$markup[] = $folderUtilityRenderer->uploadForm($request, $this->selectedFolder);
-            $markup[] = $isV12
-                ? $folderUtilityRenderer->createFolder($this->selectedFolder)
-                : $folderUtilityRenderer->createFolder($request, $this->selectedFolder);
+            if (class_exists(ResourceUtilityRenderer::class)) {
+                // TYPO3 v14
+                $markup[] = GeneralUtility::makeInstance(ResourceUtilityRenderer::class, $this)
+                    ->createFolder($request, $this->selectedFolder);
+            } else {
+                // TYPO3 v12/v13: FolderUtilityRenderer, renamed to ResourceUtilityRenderer in v14
+                $folderUtilityRenderer = GeneralUtility::makeInstance(self::FOLDER_UTILITY_RENDERER, $this);
+                $markup[] = $isV12
+                    ? $folderUtilityRenderer->createFolder($this->selectedFolder)
+                    : $folderUtilityRenderer->createFolder($request, $this->selectedFolder);
+            }
 
             $contentHtml = implode(PHP_EOL, $markup);
         }
