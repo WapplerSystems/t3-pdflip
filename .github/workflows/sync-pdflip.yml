@@ -39,22 +39,22 @@ jobs:
       PDFLIP_REF: ${{ github.event.client_payload.sha || inputs.ref }}
     steps:
       - name: Checkout extension (${{ matrix.branch }})
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ matrix.branch }}
 
       - name: Checkout pdflip (${{ env.PDFLIP_REF }})
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: WapplerSystems/pdflip
           ref: ${{ env.PDFLIP_REF }}
           path: _pdflip
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: _pdflip/package.json
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
