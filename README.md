@@ -7,6 +7,10 @@ It integrates the open-source library [pdflip](https://github.com/WapplerSystems
 (BSD-3-Clause, pdf.js, no jQuery, no WebGL). The library is bundled in
 `Resources/Public/Pdflip/`; nothing has to be installed separately.
 
+## Demo
+
+Live demo on the TYPO3 v14 playground: <https://v14.typo3-playground.wappler.systems/pdflip>
+
 ## Features
 
 * Realistic page turn (soft paper, hard covers or hard pages), single and double pages, right-to-left books
